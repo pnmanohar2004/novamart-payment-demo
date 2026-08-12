@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NovaMart - Checkout</title>
+
+    <!-- PayPal Sandbox SDK -->
+    <script src="https://www.paypal.com/sdk/js?client-id=Abt0AhGdhMvij26mQgzUakJe0WYtpGo5oGbuL2Cd-cSgOxLXg5WnZpAkldUd3tG3KYzm2Z08Ty7TewwD&currency=USD"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            color: #172337;
+        }
+
+        header {
+            background: #2874f0;
+            color: white;
+            padding: 18px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .checkout-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        .checkout-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .product {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 25px;
+        }
+
+        .product img {
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            background: #f7f7f7;
+            border-radius: 8px;
+        }
+
+        .product-info h2 {
+            margin: 0 0 10px;
+            font-size: 23px;
+        }
+
+        .price {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2874f0;
+        }
+
+        .payment-title {
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .note {
+            text-align: center;
+            color: #777;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        .error {
+            text-align: center;
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        @media(max-width:600px) {
+
+            .product {
+                flex-direction: column;
+                text-align: center;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>NovaMart</h1>
+    <p>Secure Checkout</p>
+</header>
+
+<div class="container">
+
+    <div class="checkout-card">
+
+        <h1 class="checkout-title">
+            Order Summary
+        </h1>
+
+        <div id="product"></div>
+
+        <h3 class="payment-title">
+            Choose Payment Method
+        </h3>
+
+        <div id="paypal-button-container"></div>
+
+        <p class="note">
+            College Project Demonstration — PayPal Sandbox.
+            No real money will be charged.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const products = {
+
+    samsung: {
+        name: "Samsung S27 Ultra",
+        price: "14999",
+        usd: "170.00",
+        image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500"
+    },
+
+    headphones: {
+        name: "CMF Headphones",
+        price: "1499",
+        usd: "18.00",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
+    },
+
+    smartwatch: {
+        name: "Noise ColorFit Pro 4",
+        price: "2499",
+        usd: "30.00",
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+    },
+
+    speaker: {
+        name: "JBL Flip 6",
+        price: "1299",
+        usd: "16.00",
+        image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=500"
+    },
+
+    tv: {
+        name: "Smart LED TV",
+        price: "24999",
+        usd: "300.00",
+        image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=500"
+    },
+
+    shoes: {
+        name: "Men's Sneakers",
+        price: "1999",
+        usd: "24.00",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"
+    }
+
+};
+
+
+const params = new URLSearchParams(window.location.search);
+
+const productId = params.get("product");
+
+const product = products[productId];
+
+
+if (!product) {
+
+    document.getElementById("product").innerHTML = `
+        <p class="error">
+            Product not found.
+        </p>
+    `;
+
+} else {
+
+    document.getElementById("product").innerHTML = `
+
+        <div class="product">
+
+            <img
+                src="${product.image}"
+                alt="${product.name}"
+            >
+
+            <div class="product-info">
+
+                <h2>${product.name}</h2>
+
+                <p>NovaMart Product</p>
+
+                <div class="price">
+                    ₹${Number(product.price).toLocaleString("en-IN")}
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    paypal.Buttons({
+
+        style: {
+            layout: "vertical",
+            shape: "rect",
+            label: "paypal"
+        },
+
+
+        createOrder: function(data, actions) {
+
+            return actions.order.create({
+
+                purchase_units: [
+
+                    {
+                        description: product.name,
+
+                        amount: {
+                            currency_code: "USD",
+                            value: product.usd
+                        }
+                    }
+
+                ]
+
+            });
+
+        },
+
+
+        onApprove: function(data, actions) {
+
+            return actions.order.capture().then(function(details) {
+
+                document.querySelector(".checkout-card").innerHTML = `
+
+                    <div style="text-align:center">
+
+                        <h1>✅ Payment Successful</h1>
+
+                        <h2>${product.name}</h2>
+
+                        <p>
+                            Your sandbox payment was completed successfully.
+                        </p>
+
+                        <p>
+                            Transaction ID:
+                            <strong>${details.id}</strong>
+                        </p>
+
+                        <p>
+                            Amount:
+                            <strong>
+                                ₹${Number(product.price).toLocaleString("en-IN")}
+                            </strong>
+                        </p>
+
+                        <p>
+                            Thank you for shopping with NovaMart.
+                        </p>
+
+                    </div>
+
+                `;
+
+            });
+
+        },
+
+
+        onCancel: function() {
+
+            alert("Payment cancelled.");
+
+        },
+
+
+        onError: function(error) {
+
+            console.error(error);
+
+            alert(
+                "Payment could not be completed. Please try again."
+            );
+
+        }
+
+    }).render("#paypal-button-container");
+
+}
+
+</script>
+
+</body>
+</html>
